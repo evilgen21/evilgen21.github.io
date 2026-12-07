@@ -1,387 +1,223 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>evilgen21 — Apps & Games</title>
-  <meta name="description" content="Приложения и игры от evilgen21: Совет на сегодня, PayCheck, Peg Solitaire"/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #0d1117;
-      --card: #161b22;
-      --text: #c9d1d9;
-      --accent: #58a6ff;
-      --green: #238636;
-      --youtube: #ff0000;
-    }
-    * { margin:0; padding:0; box-sizing:border-box; }
-    body {
-      font-family: 'Inter', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      padding: 40px 20px;
-      min-height: 100vh;
-    }
-    .container { max-width: 1100px; margin: 0 auto; text-align: center; position: relative; }
-
-    /* Аватарка */
-    .avatar-wrapper { display: inline-block; margin-bottom: 24px; }
-    .avatar {
-      width: 140px; height: 140px; border-radius: 50%; border: 5px solid var(--accent);
-      box-shadow: 0 0 30px rgba(88,166,255,0.5), 0 0 60px rgba(88,166,255,0.3);
-      animation: float 6s ease-in-out infinite, glow 4s ease-in-out infinite alternate;
-      transition: all 0.4s ease;
-    }
-    .avatar:hover { transform: scale(1.12) rotate(8deg) !important; box-shadow: 0 0 50px rgba(88,166,255,0.8), 0 0 100px rgba(88,166,255,0.4); }
-    @keyframes float { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-20px) rotate(2deg); } }
-    @keyframes glow { from { box-shadow: 0 0 30px rgba(88,166,255,0.5), 0 0 60px rgba(88,166,255,0.3); } to { box-shadow: 0 0 40px rgba(88,166,255,0.7), 0 0 90px rgba(88,166,255,0.4); } }
-
-    h1 { font-size: 3rem; margin-bottom: 1rem; background: linear-gradient(90deg, #58a6ff, #ffffff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    p.subtitle { font-size: 1.2rem; margin-bottom: 2rem; opacity: 0.8; }
-
-    .lang-switch { position: absolute; top: 20px; right: 20px; background: var(--card); padding: 8px 12px; border-radius: 30px; display: flex; gap: 8px; font-size: 0.9rem; z-index: 10; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
-    .lang-btn { padding: 6px 12px; border-radius: 20px; cursor: pointer; transition: all 0.3s; }
-    .lang-btn.active { background: var(--accent); color: white; }
-
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px; margin-top: 60px; perspective: 1500px; }
-    .card { background: var(--card); border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5); transform: translateY(100px) rotateX(15deg); opacity: 0; animation: cardAppear 0.9s ease-out forwards; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; }
-   .card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, rgba(88,166,255,0.15), transparent 50%);
-  opacity: 0;
-  transition: opacity 0.4s;
-  border-radius: 20px;
-  pointer-events: none;     /* ← ЭТА СТРОЧКА ВСЁ ИСПРАВЛЯЕТ */
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evilgen21 — игры и приложения для iOS, YouTube-каналы</title>
+<meta name="description" content="Игры и приложения evilgen21 в App Store и два YouTube-канала: Gadget House и MacWin.">
+<meta property="og:title" content="evilgen21 — игры и приложения для iOS">
+<meta property="og:description" content="Головоломки и утилиты в App Store, плюс YouTube про гаджеты, Windows и macOS.">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/158317302?v=4">
+<meta name="theme-color" content="#080a16">
+<link rel="icon" href="https://avatars.githubusercontent.com/u/158317302?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080a16; --surface:#12162b; --surface2:#1a1f3d; --line:#272d57;
+  --text:#eceeff; --muted:#9aa0cc; --accent:#6c7bff; --yt:#ff3b3b;
+  --display:'Unbounded','Arial Black',sans-serif; --body:'Onest',system-ui,sans-serif;
 }
-    .card:hover::before { opacity: 1; }
-    .card:hover { transform: translateY(-20px) rotateX(5deg) rotateY(10deg) scale(1.03); box-shadow: 0 30px 60px rgba(88,166,255,0.25), 0 15px 35px rgba(0,0,0,0.6); }
-    .card img { width: 100%; height: 220px; object-fit: cover; transition: transform 0.6s ease; }
-    .card:hover img { transform: scale(1.1); }
-    .content { padding: 28px; }
-    .card h2 { font-size: 1.6rem; margin-bottom: 12px; color: white; }
-    .card p { font-size: 0.98rem; margin-bottom: 24px; opacity: 0.9; }
-    .buttons { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
-    .btn { padding: 12px 24px; border-radius: 12px; text-decoration: none; font-weight: 600; transition: all 0.3s; }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-green { background: var(--green); color: #fff; }
-    .btn-secondary { background: #30363d; color: var(--text); }
-    .btn-youtube { background: var(--youtube); color: #fff; }
-    .btn:hover { transform: translateY(-4px) scale(1.05); box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;color-scheme:dark}
+body{font-family:var(--body);background:var(--bg);color:var(--text);line-height:1.6;font-size:17px}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
 
-    @keyframes cardAppear { to { opacity: 1; transform: translateY(0) rotateX(0deg); } }
-    .card:nth-child(1) { animation-delay: 0.2s; }
-    .card:nth-child(2) { animation-delay: 0.4s; }
-    .card:nth-child(3) { animation-delay: 0.6s; }
+.bar{position:absolute;top:0;left:0;right:0;z-index:5}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;padding-top:20px}
+.brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font-family:var(--display);font-weight:600;font-size:.95rem}
+.brand img{width:40px;height:40px;border-radius:50%;border:2px solid var(--accent)}
+.lang{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:4px}
+.lang button{border:0;background:none;color:var(--muted);font:600 .85rem var(--body);padding:6px 14px;border-radius:99px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:#fff}
 
-    /* Социальные ссылки */
-    .social-links {
-      margin: 80px 0 60px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 20px;
-      justify-content: center;
-      align-items: center;
-    }
-    .social-links a {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 14px 24px;
-      background: rgba(255,255,255,0.05);
-      border-radius: 50px;
-      text-decoration: none;
-      color: var(--text);
-      font-weight: 600;
-      transition: all 0.4s;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-    }
-    .social-links a:hover {
-      transform: translateY(-5px);
-      background: rgba(255,255,255,0.12);
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-    }
-    .social-links svg { width: 28px; height: 28px; fill: currentColor; }
+.hero{background:radial-gradient(800px 480px at 80% 20%,rgba(108,123,255,.3),transparent 60%),radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/26px 26px,var(--bg);padding:130px 0 0;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(2.3rem,5.5vw,4rem);line-height:1.08;letter-spacing:-.02em}
+.hero p{margin:20px 0 28px;max-width:30em;font-size:1.12rem;color:var(--muted)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;padding-bottom:30px}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:14px;font-weight:600;text-decoration:none;font-size:.97rem;border:2px solid transparent;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn svg{width:22px;height:22px;fill:currentColor}
+.btn-ghost{border-color:var(--line);color:var(--text)}
+.btn-store{background:var(--accent);color:#fff}
+.btn-line{border-color:var(--line);color:var(--text)}
+.btn-yt{background:var(--yt);color:#fff}
+.btn[aria-disabled="true"]{opacity:.5;pointer-events:none}
+.phones{position:relative;height:480px}
+.phones::after{content:"";position:absolute;left:-12%;right:-12%;bottom:-40px;height:210px;background:linear-gradient(transparent,var(--bg) 75%);z-index:5;pointer-events:none}
+.phones img{position:absolute;top:30px;width:33%;aspect-ratio:9/19.5;object-fit:cover;object-position:top;border-radius:30px;border:6px solid #1d2347;background:var(--surface);box-shadow:0 30px 60px rgba(0,0,0,.6);animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+.phones img:nth-child(1){left:3%;top:60px;transform:rotate(-6deg);animation-delay:.1s}
+.phones img:nth-child(2){left:33.5%;z-index:2;top:10px;animation-delay:.25s}
+.phones img:nth-child(3){right:3%;top:60px;transform:rotate(6deg);animation-delay:.4s}
+@keyframes rise{from{opacity:0;translate:0 70px}}
+.chans{display:grid;gap:12px;margin:0 0 26px;max-width:500px}
+.chan-tile{display:flex;align-items:center;gap:14px;padding:14px 16px 14px 18px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:18px;text-decoration:none;transition:border-color .2s,background .2s,transform .2s}
+.chan-tile:hover{border-color:var(--yt);background:rgba(255,59,59,.09);transform:translateY(-2px)}
+.chan-tile svg{width:40px;height:40px;fill:var(--yt);flex:none}
+.chan-tile span{flex:1;display:flex;flex-direction:column;line-height:1.3}
+.chan-tile b{font-family:var(--display);font-size:1rem}
+.chan-tile small{color:var(--muted);font-size:.88rem}
+.chan-tile em{font-style:normal;background:var(--yt);color:#fff;font-weight:600;font-size:.85rem;padding:8px 16px;border-radius:99px;white-space:nowrap}
+.nav{display:flex;gap:6px}
+.nav a{color:var(--muted);text-decoration:none;font-weight:600;font-size:.92rem;padding:8px 14px;border-radius:99px}
+.nav a:hover{color:var(--text);background:var(--surface)}
+.stats{display:flex;gap:36px;padding:10px 0 56px}
+.stats div{display:flex;flex-direction:column}
+.stats b{font-family:var(--display);font-size:1.9rem;line-height:1.1}
+.stats span{color:var(--muted);font-size:.9rem}
 
-    .contact a {
-      color: var(--accent);
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 20px;
-      background: rgba(88,166,255,0.1);
-      border-radius: 50px;
-      text-decoration: none;
-      transition: all 0.4s;
-      box-shadow: 0 0 20px rgba(88,166,255,0.2);
-    }
-    .contact a:hover {
-      background: rgba(88,166,255,0.25);
-      transform: translateY(-3px);
-      box-shadow: 0 0 40px rgba(88,166,255,0.4);
-    }
-    .contact svg { width: 20px; height: 20px; }
+section{padding:64px 0 0}
+h2{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,3.3vw,2.2rem);letter-spacing:-.02em;line-height:1.15}
+.lead{color:var(--muted);margin:10px 0 26px;max-width:36em}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--muted);font:600 .9rem var(--body);padding:8px 18px;border-radius:99px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 
-    footer { margin-top: 60px; padding: 30px; font-size: 0.9rem; opacity: 0.6; }
-  </style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}
+.app{background:var(--surface);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line)}
+.app .shot{aspect-ratio:9/16;background:var(--surface2);overflow:hidden}
+.app .shot img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;transition:transform .5s}
+.app:hover .shot img{transform:scale(1.04)}
+.app .info{padding:18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.app h3{font-family:var(--display);font-weight:600;font-size:1.02rem;line-height:1.25}
+.tag{font-size:.82rem;font-weight:600;color:var(--accent)}
+.app .desc{font-size:.92rem;color:var(--muted);flex:1}
+.app .row{display:flex;gap:8px;margin-top:12px}
+.app .btn{padding:10px 14px;font-size:.88rem;border-radius:12px;justify-content:center}
+.app .btn-store{flex:1}
+
+
+#youtube{padding-top:48px}
+.yt{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.chan{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.chan svg{width:44px;height:44px;fill:var(--yt)}
+.chan h3{font-family:var(--display);font-size:1.3rem;line-height:1.2}
+.chan p{color:var(--muted);flex:1}
+
+footer{margin-top:90px;border-top:1px solid var(--line);color:var(--muted);padding:40px 0;font-size:.95rem}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer a{color:var(--text)}
+
+@media(max-width:860px){
+  .hero .wrap{grid-template-columns:1fr}.nav{display:none}.phones{height:400px}.stats{padding-bottom:20px}
+  .hero{padding-bottom:10px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* single dark background, no color bands */
+.hero{border-bottom:0}
+section#apps{background:none;padding:64px 0 0;border:0}
+section#youtube{background:none;padding:72px 0 0;border:0}
+section#youtube .chan{background:var(--surface);border:1px solid var(--line)}
+section#youtube .chan p{color:var(--muted)}
+.yt{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+footer{margin-top:90px;background:none;border-top:1px solid var(--line)}
+</style>
 </head>
 <body>
 
-  <div class="lang-switch">
-    <div class="lang-btn active" data-lang="ru">РУС</div>
-    <div class="lang-btn" data-lang="en">ENG</div>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="#top"><img src="https://avatars.githubusercontent.com/u/158317302?v=4" alt="">evilgen21</a>
+  <nav class="nav"><a href="#channels" data-i="nYt">Каналы</a><a href="#apps" data-i="nApps">Приложения</a></nav>
+  <div class="lang" role="group" aria-label="Language">
+    <button data-lang="ru" aria-pressed="true">RU</button>
+    <button data-lang="en" aria-pressed="false">EN</button>
   </div>
+</div></header>
 
-  <div class="container">
-    <div class="avatar-wrapper">
-      <img src="https://avatars.githubusercontent.com/u/158317302?v=4" alt="evilgen21" class="avatar">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="ytp" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.016 3.016 0 0 0 .502 6.186 31.88 31.88 0 0 0 0 12.005a31.88 31.88 0 0 0 .502 5.819 3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.016 3.016 0 0 0 2.122-2.136A31.88 31.88 0 0 0 24 12.005a31.88 31.88 0 0 0-.502-5.819zM9.75 15.567V8.433l6.261 3.567-6.261 3.567z"/></defs></svg>
+<main id="top">
+<div class="hero"><div class="wrap">
+  <div>
+    <h1 data-i="h1">Игры и приложения для iOS</h1>
+    <p data-i="sub">Делаю головоломки и полезные утилиты для App Store, а ещё снимаю видео про гаджеты, Windows и macOS.</p>
+    <div class="chans" id="channels">
+      <a class="chan-tile" href="https://www.youtube.com/EvilGen21" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ytp"/></svg><span><b>Gadget House</b><small data-i="g1">Гаджеты и не только</small></span><em data-i="subBtn">Подписаться</em></a>
+      <a class="chan-tile" href="https://www.youtube.com/macwinx" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ytp"/></svg><span><b>MacWin</b><small data-i="g2">Windows и macOS</small></span><em data-i="subBtn">Подписаться</em></a>
     </div>
-    <h1>evilgen21</h1>
-    <p class="subtitle" data-ru="Мои приложения и игры, сделанные с душой" data-en="My apps and games made with love">
-      Мои приложения и игры, сделанные с душой
-    </p>
-
-    <!-- Проекты -->
-    <div class="grid">
-
-       <div class="card">
-        <img src="https://raw.githubusercontent.com/evilgen21/frostpath/refs/heads/main/2Frost%20Path%20screen%201290x2796%20iphone%2015%20Pro%20Max%206.9.jpg" alt="Frost Path">
-        <div class="content">
-          <h2 data-ru="Frost Path" data-en="Frost Path">Frost Path</h2>
-          <p data-ru="Игра" data-en="Frost Path"> </p>
-          <div class="buttons">
-           
-             <a href="https://apps.apple.com/la/app/frost-path/id6837222186" class="btn btn-green" data-ru="Играть сейчас" data-en="Play Now">Играть сейчас</a>
-            <a href="https://github.com/evilgen21/frostpath" class="btn btn-secondary">GitHub</a>
-          </div>
-        </div>
-      </div> 
-
-             <div class="card">
-        <img src="https://raw.githubusercontent.com/evilgen21/QuickRate/refs/heads/main/05_%D0%92%D0%B8%D0%B4%D0%B6%D0%B5%D1%82%D1%8B.jpg" alt="Exchanch">
-        <div class="content">
-          <h2 data-ru="Exchanch - Конвертер Валют" data-en="Exchanch">Exchanch - Конвертер Валют</h2>
-          <p data-ru="Приложение" data-en="Exchanch - Конвертер Валют"> </p>
-          <div class="buttons">
-           
-             <a href="https://apps.apple.com/app/id6839637056" class="btn btn-green" data-ru="Играть сейчас" data-en="Open App">Открыть</a>
-            <a href="https://github.com/evilgen21/QuickRate" class="btn btn-secondary">GitHub</a>
-          </div>
-        </div>
-      </div> 
- 
-      
-      <div class="card">
-        <img src="https://raw.githubusercontent.com/evilgen21/neon-link/refs/heads/main/1.jpg" alt="Neon Link">
-        <div class="content">
-          <h2 data-ru="Neon Link" data-en="Neon Link">Neon Link</h2>
-          <p data-ru="Игра" data-en="Neon Link"> </p>
-          <div class="buttons">
-            
-             <a href="https://apps.apple.com/us/app/neon-link/id6837196034" class="btn btn-green" data-ru="Играть сейчас" data-en="Play Now">Играть сейчас</a>
-            <a href="https://github.com/evilgen21/neon-link" class="btn btn-secondary">GitHub</a>
-          </div>
-        </div>
-      </div> 
-
-
-      
-        <div class="card">
-        <img src="https://raw.githubusercontent.com/evilgen21/Solitaire2048/refs/heads/main/12048%20solitaire%201290%20%C3%97%202796.jpg" alt="2048 solitaire">
-        <div class="content">
-          <h2 data-ru="2048 solitaire" data-en="2048 solitaire">2048 solitaire</h2>
-          <p data-ru="Игра" data-en="2048 solitaire"> </p>
-          <div class="buttons">
-            
-             <a href="https://apps.apple.com/app/id6840355846" class="btn btn-green" data-ru="Играть сейчас" data-en="Play Now">Играть сейчас</a>
-            <a href="https://github.com/evilgen21/Solitaire2048" class="btn btn-secondary">GitHub</a>
-          </div>
-        </div>
-      </div> 
-
-
-        <div class="card">
-        <img src="https://raw.githubusercontent.com/evilgen21/word_galaxy/refs/heads/main/1word%20galaxy%20screen%201290x2796%20iphone%2015%20Pro%20Max%206.9.jpg" alt="Word Galaxy">
-        <div class="content">
-          <h2 data-ru="Word Galaxy" data-en="Word Galaxy">Word Galaxy</h2>
-          <p data-ru="Игра" data-en="Word Galaxy"> </p>
-          <div class="buttons">
-            
-             <a href="https://apps.apple.com/ng/app/word-galaxy-worlde-puzzle/id6801472205" class="btn btn-green" data-ru="Играть сейчас" data-en="Play Now">Играть сейчас</a>
-            <a href="https://github.com/evilgen21/word_galaxy/blob/main/README.md" class="btn btn-secondary">GitHub</a>
-          </div>
-        </div>
-      </div> 
-
-      
-              <div class="card">
-        <img src="https://raw.githubusercontent.com/evilgen21/cubia/refs/heads/main/3Cubia%20screen%201290x2796%20iphone%2015%20Pro%20Max%206.9.jpg" alt="cubia">
-        <div class="content">
-          <h2 data-ru="cubia" data-en="cubia">cubia</h2>
-          <p data-ru="Игра" data-en="cubia"> </p>
-          <div class="buttons">
-            
-             <a href="https://apps.apple.com/ng/app/cubia-color-puzzle/id6792122749" class="btn btn-green" data-ru="Играть сейчас" data-en="Play Now">Играть сейчас</a>
-            <a href="https://github.com/evilgen21/cubia" class="btn btn-secondary">GitHub</a>
-          </div>
-        </div>
-      </div> 
-
-
-
-              <div class="card">
-        <img src="https://raw.githubusercontent.com/evilgen21/Jelly_Maze/refs/heads/main/1Jelly%20Maze%20screen%201290x2796%20iphone%2015%20Pro%20Max%206.9.jpg" alt="Jelly Maze">
-        <div class="content">
-          <h2 data-ru="Jelly Maze" data-en="Jelly Maze">Jelly Maze</h2>
-          <p data-ru="Игра" data-en="Jelly Maze"> </p>
-          <div class="buttons">
-            
-             <a href="https://apps.apple.com/ng/app/jelly-maze-puzzle-game/id6801493744" class="btn btn-green" data-ru="Играть сейчас" data-en="Play Now">Играть сейчас</a>
-            <a href="https://github.com/evilgen21/Jelly_Maze" class="btn btn-secondary">Jelly Maze</a>
-          </div>
-        </div>
-      </div> 
-
-
-
-
-
-
-
-      
-
-
-
- <div class="card">
-        <img src="https://raw.githubusercontent.com/evilgen21/wordQ/refs/heads/main/wordq%20screen%201290x2796%20iphone%2015%20Pro%20Max%206.9-2.jpg" alt="WordQ">
-        <div class="content">
-          <h2 data-ru="WordQ" data-en="WordQ">WordQ</h2>
-          <p data-ru="Игра" data-en="WordQ"> </p>
-          <div class="buttons">
-           
-             <a href="------" class="btn btn-green" data-ru="Играть сейчас" data-en="Play Now">Играть сейчас</a>
-            <a href="https://github.com/evilgen21/wordQ" class="btn btn-secondary">GitHub</a>
-          </div>
-        </div>
-      </div> 
-
-       <div class="card">
-        <img src="https://raw.githubusercontent.com/evilgen21/neon_flow/refs/heads/main/2.png" alt="Neon Flow">
-        <div class="content">
-          <h2 data-ru="Neon Flow" data-en="Neon Flow">Neon Flow</h2>
-          <p data-ru="Игра" data-en="Neon Flow"> </p>
-          <div class="buttons">
-          
-             <a href="https://apps.apple.com/ru/developer/yauheni-sabina/id1762795289" class="btn btn-green" data-ru="Играть сейчас" data-en="Play Now">Играть сейчас</a>
-            <a href="https://github.com/evilgen21/neon_flow" class="btn btn-secondary">GitHub</a>
-          </div>
-        </div>
-      </div> 
-
-
- <div class="card">
-        <img src="https://raw.githubusercontent.com/evilgen21/neonlink2098/refs/heads/main/2.png" alt="Neon Lines 2098">
-        <div class="content">
-          <h2 data-ru="Neon Lines 2098" data-en="Neon Lines 2098">Neon Lines 2098</h2>
-          <p data-ru="Игра" data-en="Neon Lines 2098"> </p>
-          <div class="buttons">
-           
-             <a href="https://apps.apple.com/ru/app/neon-lines-2098/id6758933037" class="btn btn-green" data-ru="Играть сейчас" data-en="Play Now">Играть сейчас</a>
-            <a href="https://github.com/evilgen21/neonlink2098" class="btn btn-secondary">GitHub</a>
-          </div>
-        </div>
-      </div> 
-
-
-      
-           <div class="card">
-        <img src="https://github.com/evilgen21/PayCheck/blob/main/1.png?raw=true" alt="PayCheck">
-        <div class="content">
-          <h2>PayCheck</h2>
-         <p data-ru="PayCheck – контроль ежемесячных платежей" data-en="PayCheck – control your monthly payments"> </p>
-          <div class="buttons">
-            <a href="https://apps.apple.com/ru/app/paycheck/id6740782852" class="btn btn-primary" data-ru="Открыть приложение" data-en="Open App">Открыть приложение</a>
-            <a href="https://github.com/evilgen21/PayCheck" class="btn btn-secondary">GitHub</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <img src="https://github.com/evilgen21/Peg-Solitaire/blob/main/1.png?raw=true" alt="Peg Solitaire">
-        <div class="content">
-          <h2 data-ru="Peg Solitaire: Classic Puzzle Game" data-en="Peg Solitaire">Peg Solitaire: Classic Puzzle Game</h2>
-          <p data-ru="Классическая головоломка для ума!" data-en="Classic logic puzzle game."> </p>
-          <div class="buttons">
-            <a href="https://apps.apple.com/ru/app/peg-solitaire-classic-puzzle/id6742533865" class="btn btn-green" data-ru="Играть сейчас" data-en="Play Now">Играть сейчас</a>
-            <a href="https://github.com/evilgen21/Peg-Solitaire" class="btn btn-secondary">GitHub</a>
-          </div>
-        </div>
-      </div>
-
-            <div class="card">
-        <img src="https://camo.githubusercontent.com/fc452fce599c1c9b974182e142a6f90b7e441864941aa7fafc7ebd61a4a35796/68747470733a2f2f6973312d73736c2e6d7a7374617469632e636f6d2f696d6167652f7468756d622f507572706c65536f757263653231312f76342f34322f61662f34382f34326166343862642d616539632d303166392d643431332d6566323133366439353263382f33376461393239622d626639632d343333342d616266362d6663623464366366376462665f322e6a70672f3436307830772e77656270" alt="Совет на сегодня">
-        <div class="content">
-          <h2 data-ru="SovetToday" data-en="SovetToday">SovetToday</h2>
-          <p data-ru="Полезные советы на каждый день" data-en="Useful tips for every day"> </p>
-          <div class="buttons">
-            <a href="https://apps.apple.com/ru/app/sovettoday/id6636480231" class="btn btn-primary" data-ru="Открыть приложение" data-en="Open App">Открыть приложение</a>
-            <a href="https://github.com/evilgen21/sovetToday" class="btn btn-secondary">GitHub</a>
-          </div>
-        </div>
-      </div>
-
-
-    </div>
-
-    <!-- YouTube каналы -->
-    <div class="social-links">
-      <a href="https://www.youtube.com/EvilGen21" target="_blank">
-        <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.016 3.016 0 0 0 .502 6.186 31.88 31.88 0 0 0 0 12.005a31.88 31.88 0 0 0 .502 5.819 3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.016 3.016 0 0 0 2.122-2.136A31.88 31.88 0 0 0 24 12.005a31.88 31.88 0 0 0-.502-5.819zM9.75 15.567V8.433l6.261 3.567-6.261 3.567z"/></svg>
-        <span data-ru="Gadget House - Канал Про Гаджеты и не только" data-en="Gadgets and more">Gadget House - Channel About Gadgets and More</span>
-      </a>
-
-      <a href="https://www.youtube.com/macwinx" target="_blank">
-        <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.016 3.016 0 0 0 .502 6.186 31.88 31.88 0 0 0 0 12.005a31.88 31.88 0 0 0 .502 5.819 3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.016 3.016 0 0 0 2.122-2.136A31.88 31.88 0 0 0 24 12.005a31.88 31.88 0 0 0-.502-5.819zM9.75 15.567V8.433l6.261 3.567-6.261 3.567z"/></svg>
-        <span data-ru="MacWin - Ваш универсальный помощник в мире двух операционных систем — Windows и macOS" data-en="macwinx — Windows + macOS">MacWin - Your universal assistant in the world of two operating systems – Windows and macOS</span>
-      </a>
-       
-    </div>
-
-
-
-    <footer>
-      © 2025 evilgen21 · <span data-ru="Предложения и идеи отправляйте → evilgen21@gmail.com" data-en="Send suggestions and ideas to → evilgen21@gmail.com"> Предложения и идеи отправляйте → evilgen21@gmail.com</span> · 
-      <a href="https://github.com/evilgen21" style="color:var(--accent);">GitHub</a>
-    </footer>
+    <div class="cta"><a class="btn btn-ghost" href="#apps" data-i="ctaApps">Смотреть приложения</a></div>
   </div>
+  <div class="phones" aria-hidden="true" id="phones"></div>
+</div></div>
 
-  <script>
-    const langBtns = document.querySelectorAll('.lang-btn');
-    const translatable = document.querySelectorAll('[data-ru][data-en]');
 
-    langBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const lang = btn.dataset.lang;
-        langBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        document.documentElement.lang = lang;
+<section id="apps"><div class="wrap">
+  <h2 data-i="appsH">Приложения и игры</h2>
+  <p class="lead" data-i="appsLead">Все доступны в App Store. Исходники лежат на GitHub.</p>
+  <div class="filters" id="filters" role="group"></div>
+  <div class="grid" id="grid"></div>
+</div></section>
 
-        translatable.forEach(el => {
-          el.textContent = el.dataset[lang];
-        });
 
-        document.querySelectorAll('.btn-primary, .btn-green').forEach(b => {
-          if (b.href.includes('Peg-Solitaire')) {
-            b.textContent = lang === 'ru' ? 'Играть сейчас' : 'Play Now';
-          } else {
-            b.textContent = lang === 'ru' ? 'Открыть приложение' : 'Open App';
-          }
-        });
-      });
-    });
-  </script>
+<section id="youtube"><div class="wrap">
+  <h2 data-i="ytH">Мои YouTube-каналы</h2>
+  <p class="lead" data-i="ytLead">Обзоры, советы и разборы. Подписывайтесь, чтобы не пропускать новые видео.</p>
+  <div class="yt">
+    <article class="chan"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ytp"/></svg><h3>Gadget House</h3><p data-i="gh">Канал про гаджеты и не только.</p><a class="btn btn-yt" href="https://www.youtube.com/EvilGen21" target="_blank" rel="noopener" data-i="sub1">Смотреть на YouTube</a></article>
+    <article class="chan"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ytp"/></svg><h3>MacWin</h3><p data-i="mw">Универсальный помощник в мире двух операционных систем — Windows и macOS.</p><a class="btn btn-yt" href="https://www.youtube.com/macwinx" target="_blank" rel="noopener" data-i="sub1">Смотреть на YouTube</a></article>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 evilgen21</span>
+  <span><span data-i="idea">Идеи и предложения:</span> <a href="mailto:evilgen21@gmail.com">evilgen21@gmail.com</a></span>
+  <a href="https://github.com/evilgen21" target="_blank" rel="noopener">GitHub</a>
+</div></footer>
+
+<script>
+const T={
+ru:{g1:"Гаджеты и не только",g2:"Windows и macOS",subBtn:"Подписаться",nYt:"Каналы",nApps:"Приложения",stApps:"приложений и игр",stYt:"YouTube-канала",stIos:"App Store",h1:"Игры и приложения для iOS",sub:"Делаю головоломки и полезные утилиты для App Store, а ещё снимаю видео про гаджеты, Windows и macOS.",ctaApps:"Смотреть приложения",ctaYt:"YouTube-каналы",appsH:"Приложения и игры",appsLead:"Все доступны в App Store. Исходники лежат на GitHub.",ytH:"Мои YouTube-каналы",ytLead:"Обзоры, советы и разборы. Подписывайтесь, чтобы не пропускать новые видео.",gh:"Канал про гаджеты и не только.",mw:"Универсальный помощник в мире двух операционных систем — Windows и macOS.",sub1:"Смотреть на YouTube",idea:"Идеи и предложения:",all:"Все",game:"Игры",app:"Приложения",tGame:"Игра",tApp:"Приложение",store:"App Store",soon:"Скоро"},
+en:{g1:"Gadgets and more",g2:"Windows and macOS",subBtn:"Subscribe",nYt:"Channels",nApps:"Apps",stApps:"apps and games",stYt:"YouTube channels",stIos:"App Store",h1:"Games and apps for iOS",sub:"I make puzzle games and useful utilities for the App Store, and shoot videos about gadgets, Windows and macOS.",ctaApps:"Browse apps",ctaYt:"YouTube channels",appsH:"Apps and games",appsLead:"All available on the App Store. Source code is on GitHub.",ytH:"My YouTube channels",ytLead:"Reviews, tips and walkthroughs. Subscribe so you never miss a new video.",gh:"A channel about gadgets and more.",mw:"Your universal assistant in the world of two operating systems — Windows and macOS.",sub1:"Watch on YouTube",idea:"Ideas and suggestions:",all:"All",game:"Games",app:"Apps",tGame:"Game",tApp:"App",store:"App Store",soon:"Coming soon"}
+};
+const R="https://raw.githubusercontent.com/evilgen21/";
+const APPS=[
+{n:"Frost Path",t:"g",img:R+"frostpath/refs/heads/main/2Frost%20Path%20screen%201290x2796%20iphone%2015%20Pro%20Max%206.9.jpg",s:"https://apps.apple.com/la/app/frost-path/id6837222186",g:"frostpath"},
+{n:"Exchanch",t:"a",d:{ru:"Конвертер валют",en:"Currency converter"},img:R+"QuickRate/refs/heads/main/05_%D0%92%D0%B8%D0%B4%D0%B6%D0%B5%D1%82%D1%8B.jpg",s:"https://apps.apple.com/app/id6839637056",g:"QuickRate"},
+{n:"Neon Link",t:"g",img:R+"neon-link/refs/heads/main/1.jpg",s:"https://apps.apple.com/us/app/neon-link/id6837196034",g:"neon-link"},
+{n:"2048 Solitaire",t:"g",img:R+"Solitaire2048/refs/heads/main/12048%20solitaire%201290%20%C3%97%202796.jpg",s:"https://apps.apple.com/app/id6840355846",g:"Solitaire2048"},
+{n:"Word Galaxy",t:"g",d:{ru:"Словесная головоломка",en:"Word puzzle"},img:R+"word_galaxy/refs/heads/main/1word%20galaxy%20screen%201290x2796%20iphone%2015%20Pro%20Max%206.9.jpg",s:"https://apps.apple.com/ng/app/word-galaxy-worlde-puzzle/id6801472205",g:"word_galaxy"},
+{n:"Cubia",t:"g",d:{ru:"Цветная головоломка",en:"Color puzzle"},img:R+"cubia/refs/heads/main/3Cubia%20screen%201290x2796%20iphone%2015%20Pro%20Max%206.9.jpg",s:"https://apps.apple.com/ng/app/cubia-color-puzzle/id6792122749",g:"cubia"},
+{n:"Jelly Maze",t:"g",d:{ru:"Головоломка-лабиринт",en:"Maze puzzle"},img:R+"Jelly_Maze/refs/heads/main/1Jelly%20Maze%20screen%201290x2796%20iphone%2015%20Pro%20Max%206.9.jpg",s:"https://apps.apple.com/ng/app/jelly-maze-puzzle-game/id6801493744",g:"Jelly_Maze"},
+{n:"WordQ",t:"g",d:{ru:"Словесная игра",en:"Word game"},img:R+"wordQ/refs/heads/main/wordq%20screen%201290x2796%20iphone%2015%20Pro%20Max%206.9-2.jpg",s:"https://apps.apple.com/us/app/id6784642804",g:"wordQ"},
+{n:"Neon Flow",t:"g",img:R+"neon_flow/refs/heads/main/2.png",s:"https://apps.apple.com/ru/developer/yauheni-sabina/id1762795289",g:"neon_flow"},
+{n:"Neon Lines 2098",t:"g",img:R+"neonlink2098/refs/heads/main/2.png",s:"https://apps.apple.com/ru/app/neon-lines-2098/id6758933037",g:"neonlink2098"},
+{n:"PayCheck",t:"a",d:{ru:"Контроль ежемесячных платежей",en:"Control your monthly payments"},img:"https://github.com/evilgen21/PayCheck/blob/main/1.png?raw=true",s:"https://apps.apple.com/ru/app/paycheck/id6740782852",g:"PayCheck"},
+{n:"Peg Solitaire",t:"g",d:{ru:"Классическая головоломка для ума",en:"Classic logic puzzle"},img:"https://github.com/evilgen21/Peg-Solitaire/blob/main/1.png?raw=true",s:"https://apps.apple.com/ru/app/peg-solitaire-classic-puzzle/id6742533865",g:"Peg-Solitaire"},
+{n:"SovetToday",t:"a",d:{ru:"Полезные советы на каждый день",en:"Useful tips for every day"},img:"https://camo.githubusercontent.com/fc452fce599c1c9b974182e142a6f90b7e441864941aa7fafc7ebd61a4a35796/68747470733a2f2f6973312d73736c2e6d7a7374617469632e636f6d2f696d6167652f7468756d622f507572706c65536f757263653231312f76342f34322f61662f34382f34326166343862642d616539632d303166392d643431332d6566323133366439353263382f33376461393239622d626639632d343333342d616266362d6663623464366366376462665f322e6a70672f3436307830772e77656270",s:"https://apps.apple.com/ru/app/sovettoday/id6636480231",g:"sovetToday"}
+];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let lang=(()=>{try{return localStorage.getItem("lang")}catch(e){return null}})()||((navigator.language||"").startsWith("ru")?"ru":"en");
+let filter="all";
+
+// hero phones: three featured screenshots
+document.getElementById("phones").innerHTML=[APPS[0],APPS[1],APPS[6]].map(a=>`<img src="${a.img}" alt="">`).join("");
+
+function render(){
+  const t=T[lang];
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i]").forEach(el=>el.textContent=t[el.dataset.i]);
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
+  document.getElementById("filters").innerHTML=[["all",t.all],["g",t.game],["a",t.app]]
+    .map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${filter===k}">${l}</button>`).join("");
+  document.getElementById("grid").innerHTML=APPS.filter(a=>filter==="all"||a.t===filter).map(a=>{
+    const d=a.d?a.d[lang]:"";
+    const store=a.s?`<a class="btn btn-store" href="${a.s}" target="_blank" rel="noopener">${t.store}</a>`:`<span class="btn btn-store" aria-disabled="true">${t.soon}</span>`;
+    return `<article class="app"><div class="shot" style="--img:url('${a.img}')"><img src="${a.img}" alt="${esc(a.n)}" loading="lazy" onerror="this.remove()"></div>
+    <div class="info"><span class="tag">${a.t==="g"?t.tGame:t.tApp}</span><h3>${esc(a.n)}</h3>${d?`<p class="desc">${esc(d)}</p>`:`<p class="desc"></p>`}
+    <div class="row">${store}<a class="btn btn-line" href="https://github.com/evilgen21/${a.g}" target="_blank" rel="noopener">GitHub</a></div></div></article>`;
+  }).join("");
+}
+document.addEventListener("click",e=>{
+  const l=e.target.closest("[data-lang]"),f=e.target.closest("[data-f]");
+  if(l){lang=l.dataset.lang;try{localStorage.setItem("lang",lang)}catch(x){}render()}
+  if(f){filter=f.dataset.f;render()}
+});
+render();
+</script>
 </body>
 </html>
